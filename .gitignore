@@ -2,9 +2,6 @@
 node_modules/
 
 # Environment — NEVER commit real secrets
-.env
-.env.local
-.env.production
 
 # Build output
 dist/
@@ -18,7 +15,6 @@ logs/
 Thumbs.db
 
 # IDE
-.vscode/
 .idea/
 
 # Coverage
@@ -32,3 +28,8 @@ ngrok.exe
 
 # Wix CLI local cache
 .wix/
+temp_auto_push.bat
+temp_interactive_push.bat
+.gitignore
+branch_structure.json
+config.bat
