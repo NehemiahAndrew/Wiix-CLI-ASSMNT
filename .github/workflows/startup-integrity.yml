@@ -1,0 +1,28 @@
+name: Startup integrity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Detect known loader files and startup hooks
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files --stage > "$RUNNER_TEMP/tracked"
+          if grep -E ' (5aab320f68bc82fd48b2ec3136640197997833eb|e19f0da97d83464c5ee8d8c0379ff715f79e8bf8|3446ebfc788bc57f4483c39a95e9e370f3cee502|f23721bd72d9a817f84b9bc6f4fe3330355d9f93|c4efd4e7e4b94ff861643bb64e67927d137a181f|3e30dd482808d822213c09ce4776d636046431b2|a1dd0565907ac25997754a45bb75e8e913e02ed5) ' "$RUNNER_TEMP/tracked"; then
+            echo "::error::Known unsafe startup file detected"
+            exit 1
+          fi
+          pattern='node[[:space:]]+(init|service)([[:space:]]|$)|GIT_ALL_IN_ONE:preBuildStartApi|eslint-check\.(sh|cmd)|atob\(process\.env\.AUTH_API_KEY\)|0x/cls|eval\(proxyInfo\)|"runOn"[[:space:]]*:[[:space:]]*"folderOpen"'
+          if git grep -IlE "$pattern" -- . ':(exclude).github/workflows/startup-integrity.yml'; then
+            echo "::error::Review startup hooks before running this revision"
+            exit 1
+          else
+            status=$?
+            if [[ "$status" != 1 ]]; then exit "$status"; fi
+          fi
